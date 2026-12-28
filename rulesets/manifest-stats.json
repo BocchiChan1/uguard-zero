@@ -1,0 +1,97 @@
+{
+  "engine": "uGuard Zero v1.0.0 (uBlock Origin x AdGuard Zero-Telemetry Merged Engine)",
+  "total_raw_input_rules": 321708,
+  "total_compiled_dnr_rules": 28236,
+  "total_regex_rules": 79,
+  "total_unique_folded_blocked_domains": 241079,
+  "chrome_mv3_guaranteed_quota": 30000,
+  "within_guaranteed_quota": true,
+  "outbound_network_endpoints": 0,
+  "rulesets": [
+    {
+      "ruleset": "core-ads",
+      "raw_input_rules": 93769,
+      "valid_input_rules": 93494,
+      "compiled_dnr_rules": 10493,
+      "regex_rules": 0,
+      "unique_folded_block_domains": 70006,
+      "compression_ratio": 8.94,
+      "sources": [
+        "ubo:ublock-filters",
+        "ubo:easylist",
+        "ubo:adguard-mobile",
+        "adg:base",
+        "adg:mobile"
+      ],
+      "file_kb": 3633.4
+    },
+    {
+      "ruleset": "korean-ads",
+      "raw_input_rules": 2564,
+      "valid_input_rules": 2483,
+      "compiled_dnr_rules": 2050,
+      "regex_rules": 79,
+      "unique_folded_block_domains": 415,
+      "compression_ratio": 1.25,
+      "sources": [
+        "ubo:kor-1",
+        "adg:korean-classic"
+      ],
+      "file_kb": 303.5
+    },
+    {
+      "ruleset": "privacy-stealth",
+      "raw_input_rules": 151638,
+      "valid_input_rules": 151476,
+      "compiled_dnr_rules": 9999,
+      "regex_rules": 0,
+      "unique_folded_block_domains": 148960,
+      "compression_ratio": 15.17,
+      "sources": [
+        "ubo:easyprivacy",
+        "ubo:adguard-spyware-url",
+        "adg:tracking"
+      ],
+      "file_kb": 5293.5
+    },
+    {
+      "ruleset": "annoyances",
+      "raw_input_rules": 10490,
+      "valid_input_rules": 10395,
+      "compiled_dnr_rules": 4200,
+      "regex_rules": 0,
+      "unique_folded_block_domains": 1923,
+      "compression_ratio": 2.5,
+      "sources": [
+        "ubo:annoyances-cookies",
+        "ubo:annoyances-overlays",
+        "ubo:annoyances-social",
+        "ubo:annoyances-widgets",
+        "ubo:annoyances-others",
+        "adg:cookies",
+        "adg:popups",
+        "adg:social",
+        "adg:widgets",
+        "adg:other-annoyances"
+      ],
+      "file_kb": 749.9
+    },
+    {
+      "ruleset": "security-local",
+      "raw_input_rules": 63247,
+      "valid_input_rules": 62945,
+      "compiled_dnr_rules": 1494,
+      "regex_rules": 0,
+      "unique_folded_block_domains": 23024,
+      "compression_ratio": 42.33,
+      "sources": [
+        "ubo:pgl",
+        "ubo:ublock-badware",
+        "ubo:urlhaus-full",
+        "adg:phishing",
+        "adg:malware"
+      ],
+      "file_kb": 956.7
+    }
+  ]
+}

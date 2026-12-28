@@ -1,0 +1,1 @@
+(function(){'use strict';const fp=function(){};fp.get=function(o,cb){const f=typeof o==='function'?o:cb;if(typeof f==='function')setTimeout(()=>f([]),1);};fp.getPromise=()=>Promise.resolve([]);fp.x64hash128=()=>'00000000000000000000000000000000';window.Fingerprint2=fp;})();

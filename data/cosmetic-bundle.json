@@ -1,0 +1,175 @@
+{
+  "version": "1.0.0",
+  "genericHide": [
+    "ins.adsbygoogle",
+    "iframe[src*='doubleclick.net']",
+    "iframe[src*='googlesyndication.com']",
+    "iframe[src*='adservice.google.']",
+    "iframe[src*='tpc.googlesyndication.com']",
+    "iframe[src*='adfit.kakao.com']",
+    "iframe[src*='ads-partners.coupang.com']",
+    "iframe[src*='ads.naver.com']",
+    "iframe[id^='google_ads_iframe']",
+    "div[id^='div-gpt-ad']",
+    "div[id^='google_ads_iframe']",
+    "ins.kakao_ad_area",
+    ".kakao_ad_area",
+    ".adsbygoogle",
+    "[data-ad-slot]",
+    "[data-ad-client]",
+    "amp-ad",
+    "amp-embed[type='taboola']",
+    "#taboola-below-article-thumbnails",
+    ".OUTBRAIN",
+    ".trc_related_container",
+    ".mgbox",
+    "a[href^='https://link.coupang.com/']",
+    "a[href^='https://coupa.ng/']"
+  ],
+  "siteHide": {
+    "youtube.com": [
+      "ytd-ad-slot-renderer",
+      "ytd-in-feed-ad-layout-renderer",
+      "ytd-banner-promo-renderer",
+      "ytd-promoted-sparkles-web-renderer",
+      "ytd-promoted-video-renderer",
+      "ytd-display-ad-renderer",
+      "ytd-companion-slot-renderer",
+      "ytd-action-companion-ad-renderer",
+      "ytd-player-legacy-desktop-watch-ads-renderer",
+      "ytd-enforcement-message-view-model",
+      "#masthead-ad",
+      "#player-ads",
+      "#offer-module",
+      ".ytp-ad-overlay-container",
+      ".ytp-ad-text-overlay",
+      ".ytp-ad-module",
+      "tp-yt-paper-dialog:has(ytd-enforcement-message-view-model)",
+      "ytd-rich-item-renderer:has(ytd-ad-slot-renderer)"
+    ],
+    "naver.com": [
+      "#ad_timeboard",
+      "#veta_top",
+      "#veta_branding",
+      "#right_ad",
+      ".ad_area",
+      ".sp_nclick_ad",
+      "[data-da-area]",
+      "div[id^='glad_']",
+      "iframe[src*='siape.veta.naver.com']",
+      "iframe[src*='nv.veta.naver.com']",
+      ".power_link_area",
+      "#power_link_body",
+      ".ad_section"
+    ],
+    "daum.net": [
+      ".ad_box",
+      ".ad_wrap",
+      ".box_ad",
+      "ins.kakao_ad_area",
+      "div[id^='adfit_']",
+      "iframe[src*='ad.daum.net']"
+    ],
+    "namu.wiki": [
+      "div[class*='ad-container']",
+      "ins.adsbygoogle",
+      "iframe[src*='ads']",
+      ".powerlink"
+    ],
+    "dcinside.com": [
+      ".ad_bottom_list",
+      ".right_banner",
+      ".left_wing_banner",
+      "#ad_top",
+      "iframe[src*='ad.dcinside.com']",
+      "iframe[src*='realclick.co.kr']",
+      "iframe[src*='mobon.net']",
+      ".banner_box"
+    ],
+    "ruliweb.com": [
+      ".ad_wrapper",
+      "#right_ad",
+      "#top_ad",
+      "ins.adsbygoogle"
+    ],
+    "inven.co.kr": [
+      ".ad_area",
+      "#adSky",
+      "#adTop",
+      "iframe[src*='invencdn'][src*='ad']"
+    ],
+    "tistory.com": [
+      ".revenue_unit_wrap",
+      "ins.adsbygoogle",
+      "ins.kakao_ad_area",
+      ".kakao_ad_area"
+    ]
+  },
+  "extendedCss": {
+    "*": [
+      {
+        "selector": "div, section, aside",
+        "hasText": "^(Sponsored|Advertisement|AD|광고|스폰서|파워링크)$",
+        "upward": 1,
+        "action": "hide",
+        "maxTextLen": 32
+      },
+      {
+        "selector": "a[href*='coupa.ng'], a[href*='link.coupang.com']",
+        "upward": 1,
+        "action": "hide",
+        "maxTextLen": 280
+      }
+    ],
+    "youtube.com": [
+      {
+        "selector": "ytd-rich-item-renderer",
+        "hasText": "Sponsored|광고|스폰서",
+        "action": "remove",
+        "requireDescendant": "ytd-ad-slot-renderer, .badge-style-type-ad, [aria-label='Sponsored']"
+      },
+      {
+        "selector": "tp-yt-paper-dialog",
+        "hasText": "Ad blockers violate|광고 차단기|YouTube 이용약관",
+        "action": "remove"
+      }
+    ],
+    "naver.com": [
+      {
+        "selector": "li, section, div",
+        "hasText": "^파워링크$",
+        "upward": 2,
+        "action": "hide",
+        "maxTextLen": 800
+      },
+      {
+        "selector": "span, em, a",
+        "hasText": "^AD$|^광고$",
+        "upward": 2,
+        "action": "hide",
+        "maxTextLen": 450
+      }
+    ],
+    "dcinside.com": [
+      {
+        "selector": "div, iframe",
+        "matchesCss": {
+          "position": "fixed",
+          "z-index": "9999"
+        },
+        "hasText": "광고|AD|쿠팡",
+        "action": "remove",
+        "maxTextLen": 180
+      }
+    ],
+    "namu.wiki": [
+      {
+        "selector": "div",
+        "hasText": "^파워링크$|^광고$",
+        "upward": 1,
+        "action": "hide",
+        "maxTextLen": 240
+      }
+    ]
+  }
+}

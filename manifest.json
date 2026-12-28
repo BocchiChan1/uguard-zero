@@ -1,0 +1,93 @@
+{
+  "manifest_version": 3,
+  "name": "uGuard Zero — uBO × AdGuard 로컬 광고차단기",
+  "short_name": "uGuard Zero",
+  "version": "1.0.0",
+  "description": "uBlock Origin 도메인 압축 엔진 + AdGuard ExtendedCSS·스텔스 프라이버시를 로컬에 통합한 외부 서버 통신 0% 광고 차단기.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "uGuard Zero (외부 통신 0%)",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_page": "src/options/options.html",
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "storage",
+    "activeTab",
+    "scripting",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self';"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "core-ads",
+        "enabled": true,
+        "path": "rulesets/core-ads.json"
+      },
+      {
+        "id": "korean-ads",
+        "enabled": true,
+        "path": "rulesets/korean-ads.json"
+      },
+      {
+        "id": "privacy-stealth",
+        "enabled": true,
+        "path": "rulesets/privacy-stealth.json"
+      },
+      {
+        "id": "annoyances",
+        "enabled": true,
+        "path": "rulesets/annoyances.json"
+      },
+      {
+        "id": "security-local",
+        "enabled": true,
+        "path": "rulesets/security-local.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["src/content/main-world-shield.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["src/content/cosmetic-engine.js", "src/content/element-zapper.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "web_accessible_resources/*",
+        "data/cosmetic-bundle.json"
+      ],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ]
+}

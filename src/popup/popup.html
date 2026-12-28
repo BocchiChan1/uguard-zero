@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>uGuard Zero</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="hdr">
+    <div class="brand">
+      <img src="../../icons/icon32.png" alt="uGuard Zero" class="logo" />
+      <div>
+        <h1>uGuard Zero</h1>
+        <p class="sub">uBO × AdGuard 로컬 통합 엔진</p>
+      </div>
+    </div>
+    <span class="pill-zero" title="외부 서버 통신 0건 · connect-src 'self'">통신 0%</span>
+  </header>
+
+  <section class="card power-card">
+    <div class="host-row">
+      <div>
+        <div class="label">현재 사이트</div>
+        <div id="siteHost" class="host-name">-</div>
+      </div>
+      <button id="btnSiteToggle" class="btn-power on" type="button">보호 ON</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat">
+        <span class="stat-val" id="statDomains">241,079</span>
+        <span class="stat-lbl">로컬 차단 도메인</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val" id="statRules">28,236</span>
+        <span class="stat-lbl">압축 MV3 규칙</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val" id="statHits">0</span>
+        <span class="stat-lbl">페이지 DOM/스텔스 차단</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-title">사이트별 동적 제어 (uBO 매트릭스)</div>
+    <div class="matrix-grid">
+      <label class="toggle-row">
+        <span>서드파티 스크립트 차단</span>
+        <input type="checkbox" id="chk3pScript" />
+      </label>
+      <label class="toggle-row">
+        <span>서드파티 프레임(iframe) 차단</span>
+        <input type="checkbox" id="chk3pFrame" />
+      </label>
+      <label class="toggle-row">
+        <span>이 사이트 코스메틱 필터 일시 중지</span>
+        <input type="checkbox" id="chkNoCosmetic" />
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-title">통합 필터셋 (로컬 에어갭)</div>
+    <div class="ruleset-list">
+      <label class="toggle-row"><span>코어 광고 (uBO + EasyList + AdGuard Base)</span><input type="checkbox" data-ruleset="core-ads" /></label>
+      <label class="toggle-row"><span>한국어 광고 (uBO KR + AdGuard KR)</span><input type="checkbox" data-ruleset="korean-ads" /></label>
+      <label class="toggle-row"><span>추적 차단 · URL 파라미터 제거 (Stealth)</span><input type="checkbox" data-ruleset="privacy-stealth" /></label>
+      <label class="toggle-row"><span>방해 요소 · 쿠키 · 팝업</span><input type="checkbox" data-ruleset="annoyances" /></label>
+      <label class="toggle-row"><span>로컬 악성 · 피싱 차단 (클라우드 조회 없음)</span><input type="checkbox" data-ruleset="security-local" /></label>
+    </div>
+  </section>
+
+  <section class="actions-bar">
+    <button id="btnZapper" class="btn-tool" type="button">요소 재퍼</button>
+    <button id="btnPicker" class="btn-tool accent" type="button">영구 피커</button>
+    <button id="btnGlobal" class="btn-tool" type="button">전체 ON</button>
+    <button id="btnOptions" class="btn-tool" type="button">대시보드</button>
+  </section>
+
+  <div id="toast" class="toast"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

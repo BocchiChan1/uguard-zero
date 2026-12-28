@@ -1,0 +1,1 @@
+(function(){'use strict';const n=function(){};window.apstag=window.apstag||{init:n,fetchBids:function(a,cb){if(typeof cb==='function')setTimeout(()=>cb([]),1);},setDisplayBids:n,targetingKeys:()=>[],renderImp:n};})();
