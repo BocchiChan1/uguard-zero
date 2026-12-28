@@ -1,9 +1,9 @@
 {
-  "engine": "uGuard Zero v1.0.0 (uBlock Origin x AdGuard Zero-Telemetry Merged Engine)",
+  "engine": "uGuard Zero v1.1.0 (Zero-Telemetry Local MV3 AdBlocker Engine)",
   "total_raw_input_rules": 321708,
-  "total_compiled_dnr_rules": 28236,
+  "total_compiled_dnr_rules": 28242,
   "total_regex_rules": 79,
-  "total_unique_folded_blocked_domains": 241079,
+  "total_unique_folded_blocked_domains": 241074,
   "chrome_mv3_guaranteed_quota": 30000,
   "within_guaranteed_quota": true,
   "outbound_network_endpoints": 0,
@@ -14,7 +14,7 @@
       "valid_input_rules": 93494,
       "compiled_dnr_rules": 10493,
       "regex_rules": 0,
-      "unique_folded_block_domains": 70006,
+      "unique_folded_block_domains": 70005,
       "compression_ratio": 8.94,
       "sources": [
         "ubo:ublock-filters",
@@ -23,7 +23,7 @@
         "adg:base",
         "adg:mobile"
       ],
-      "file_kb": 3633.4
+      "file_kb": 3633.3
     },
     {
       "ruleset": "korean-ads",
@@ -45,7 +45,7 @@
       "valid_input_rules": 151476,
       "compiled_dnr_rules": 9999,
       "regex_rules": 0,
-      "unique_folded_block_domains": 148960,
+      "unique_folded_block_domains": 148957,
       "compression_ratio": 15.17,
       "sources": [
         "ubo:easyprivacy",
@@ -79,11 +79,11 @@
     {
       "ruleset": "security-local",
       "raw_input_rules": 63247,
-      "valid_input_rules": 62945,
-      "compiled_dnr_rules": 1494,
+      "valid_input_rules": 62924,
+      "compiled_dnr_rules": 1500,
       "regex_rules": 0,
-      "unique_folded_block_domains": 23024,
-      "compression_ratio": 42.33,
+      "unique_folded_block_domains": 23023,
+      "compression_ratio": 42.16,
       "sources": [
         "ubo:pgl",
         "ubo:ublock-badware",
@@ -91,7 +91,7 @@
         "adg:phishing",
         "adg:malware"
       ],
-      "file_kb": 956.7
+      "file_kb": 958.0
     }
   ]
 }

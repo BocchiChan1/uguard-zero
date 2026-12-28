@@ -48,7 +48,7 @@
       if (resp.ok) {
         const st = await resp.json();
         const kpis = [
-          [Number(st.total_raw_input_rules).toLocaleString(), "원본 통합 규칙 (uBO+AdGuard)"],
+          [Number(st.total_raw_input_rules).toLocaleString(), "원본 통합 규칙 (오픈소스 필터)"],
           [Number(st.total_compiled_dnr_rules).toLocaleString(), "압축 MV3 규칙 (30,000 한도 내)"],
           [Number(st.total_unique_folded_blocked_domains).toLocaleString(), "차단 도메인 (중복 제거)"],
           ["0 건", "외부 서버 전송 엔드포인트"]

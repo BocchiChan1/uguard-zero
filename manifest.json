@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "uGuard Zero — uBO × AdGuard 로컬 광고차단기",
+  "name": "uGuard Zero — Zero-Telemetry Local AdBlocker",
   "short_name": "uGuard Zero",
-  "version": "1.0.0",
-  "description": "uBlock Origin 도메인 압축 엔진 + AdGuard ExtendedCSS·스텔스 프라이버시를 로컬에 통합한 외부 서버 통신 0% 광고 차단기.",
+  "version": "1.1.0",
+  "description": "외부 서버 통신 0%(connect-src 'self')로 동작하는 로컬 MV3 광고·추적·피싱 차단기 (도메인 압축 DNR · ExtendedCSS · 요소 재퍼/피커)",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -28,7 +28,6 @@
     "declarativeNetRequest",
     "storage",
     "activeTab",
-    "scripting",
     "contextMenus"
   ],
   "host_permissions": [
@@ -87,7 +86,8 @@
         "web_accessible_resources/*",
         "data/cosmetic-bundle.json"
       ],
-      "matches": ["http://*/*", "https://*/*"]
+      "matches": ["http://*/*", "https://*/*"],
+      "use_dynamic_url": true
     }
   ]
 }

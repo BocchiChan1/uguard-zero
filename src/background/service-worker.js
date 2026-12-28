@@ -4,8 +4,8 @@
  * Strictly ZERO external network calls:
  * - Zero outbound HTTP requests, zero uninstall redirects, zero telemetry,
  *   zero cloud SafeBrowsing lookups, and zero client IDs.
- * - Combines uBlock Origin's dynamic filtering & allowlist priority model with
- *   AdGuard's modular ruleset toggles & stealth controls purely via Chrome MV3 DNR.
+ * - Independent GPL-3.0 local MV3 engine with modular ruleset toggles,
+ *   per-site dynamic filtering matrix, and warm-boot 0-write DNR diffing.
  */
 
 export const ALL_RULESET_IDS = [
@@ -208,30 +208,49 @@ async function loadState() {
   };
 }
 
-async function syncDnrEngine(state) {
-  // Sync static rulesets
-  const enableRulesetIds = [];
-  const disableRulesetIds = [];
+export function normalizeRuleForDiff(r) {
+  return JSON.stringify({
+    id: r.id,
+    priority: r.priority ?? 1,
+    action: r.action,
+    condition: r.condition
+  });
+}
+
+export async function syncDnrEngine(state) {
+  // Sync static rulesets only when state differs from Chrome's persisted DNR index
+  const desiredEnable = [];
+  const desiredDisable = [];
   for (const id of ALL_RULESET_IDS) {
     if (state.globalEnabled && state.enabledRulesets[id] !== false) {
-      enableRulesetIds.push(id);
+      desiredEnable.push(id);
     } else {
-      disableRulesetIds.push(id);
+      desiredDisable.push(id);
     }
   }
-  await chrome.declarativeNetRequest.updateEnabledRulesets({
-    enableRulesetIds,
-    disableRulesetIds
-  });
+  const currentEnabled = new Set(await chrome.declarativeNetRequest.getEnabledRulesets());
+  const enableRulesetIds = desiredEnable.filter((id) => !currentEnabled.has(id));
+  const disableRulesetIds = desiredDisable.filter((id) => currentEnabled.has(id));
+  if (enableRulesetIds.length > 0 || disableRulesetIds.length > 0) {
+    await chrome.declarativeNetRequest.updateEnabledRulesets({
+      enableRulesetIds,
+      disableRulesetIds
+    });
+  }
 
-  // Sync dynamic rules cleanly (replace existing IDs atomically)
+  // Sync dynamic rules only when rule set actually changed (0 DNR writes on warm boot)
   const existing = await chrome.declarativeNetRequest.getDynamicRules();
-  const removeRuleIds = existing.map((r) => r.id);
   const addRules = buildDynamicDnrRules(state);
-  await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds,
-    addRules
-  });
+  const sameDynamic =
+    existing.length === addRules.length &&
+    existing.every((r, idx) => normalizeRuleForDiff(r) === normalizeRuleForDiff(addRules[idx]));
+  if (!sameDynamic) {
+    const removeRuleIds = existing.map((r) => r.id);
+    await chrome.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds,
+      addRules
+    });
+  }
 }
 
 async function updateTabBadge(tabId, state, host) {

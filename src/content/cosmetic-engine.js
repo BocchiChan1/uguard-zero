@@ -19,10 +19,25 @@
   let pendingRaf = 0;
   let disabledOnSite = false;
   let reportedHits = 0;
+  let cachedBundle = null;
+  let observerStarted = false;
 
   function matchesDomain(ruleHost, pageHost) {
     if (ruleHost === "*") return true;
     return pageHost === ruleHost || pageHost.endsWith("." + ruleHost);
+  }
+
+  function syncMainShieldState(paused) {
+    try {
+      window.dispatchEvent(new CustomEvent("uguard-zero-state", { detail: { paused: Boolean(paused) } }));
+    } catch {
+      // ignore
+    }
+  }
+
+  function removeStyleSheet() {
+    const existing = document.getElementById(STYLE_ID);
+    if (existing) existing.remove();
   }
 
   function reportLocalHits(delta) {
@@ -134,38 +149,34 @@
     });
   }
 
-  async function init() {
-    if (typeof chrome === "undefined" || !chrome.storage || !chrome.runtime) return;
-
-    const stored = await chrome.storage.local.get([
-      "globalEnabled",
-      "allowlistedHosts",
-      "siteMatrix",
-      "customCosmeticRules"
-    ]);
-    if (stored.globalEnabled === false) {
-      disabledOnSite = true;
-      return;
-    }
+  async function applyState(stored) {
     const allowlist = Array.isArray(stored.allowlistedHosts) ? stored.allowlistedHosts : [];
-    if (allowlist.some((d) => matchesDomain(d, host))) {
-      disabledOnSite = true;
-      return;
-    }
+    const isAllowlisted = allowlist.some((d) => matchesDomain(d, host));
     const siteCfg = stored.siteMatrix && stored.siteMatrix[host];
-    if (siteCfg && siteCfg.disableCosmetic) {
+    const shieldPaused = stored.globalEnabled === false || isAllowlisted || Boolean(siteCfg && siteCfg.disableStealth);
+
+    // Always synchronize MAIN-world shield with globalEnabled / allowlist / siteMatrix
+    syncMainShieldState(shieldPaused);
+
+    if (stored.globalEnabled === false || isAllowlisted || (siteCfg && siteCfg.disableCosmetic)) {
       disabledOnSite = true;
+      activeExtendedRules = [];
+      removeStyleSheet();
       return;
     }
+    disabledOnSite = false;
 
     // Load local bundled cosmetic-bundle.json strictly from extension package ('self')
-    let bundle = { genericHide: [], siteHide: {}, extendedCss: {} };
-    try {
-      const resp = await fetch(chrome.runtime.getURL("data/cosmetic-bundle.json"));
-      if (resp.ok) bundle = await resp.json();
-    } catch {
-      // Fallback safely
+    if (!cachedBundle) {
+      cachedBundle = { genericHide: [], siteHide: {}, extendedCss: {} };
+      try {
+        const resp = await fetch(chrome.runtime.getURL("data/cosmetic-bundle.json"));
+        if (resp.ok) cachedBundle = await resp.json();
+      } catch {
+        // Fallback safely
+      }
     }
+    const bundle = cachedBundle;
 
     const selectors = [...(bundle.genericHide || [])];
     for (const [dom, sels] of Object.entries(bundle.siteHide || {})) {
@@ -196,17 +207,42 @@
       scheduleExtendedPass();
     }
 
-    const observer = new MutationObserver(() => scheduleExtendedPass());
-    observer.observe(document.documentElement || document, {
-      childList: true,
-      subtree: true
-    });
+    if (!observerStarted) {
+      observerStarted = true;
+      const observer = new MutationObserver(() => scheduleExtendedPass());
+      observer.observe(document.documentElement || document, {
+        childList: true,
+        subtree: true
+      });
+    }
+  }
+
+  async function init() {
+    if (typeof chrome === "undefined" || !chrome.storage || !chrome.runtime) return;
+
+    const keys = [
+      "globalEnabled",
+      "allowlistedHosts",
+      "siteMatrix",
+      "customCosmeticRules"
+    ];
+    const stored = await chrome.storage.local.get(keys);
+    await applyState(stored);
+
+    // Live-react when user toggles global OFF, site allowlist, or custom cosmetic rules
+    if (chrome.storage.onChanged) {
+      chrome.storage.onChanged.addListener(async (_changes, areaName) => {
+        if (areaName !== "local") return;
+        const latest = await chrome.storage.local.get(keys);
+        await applyState(latest);
+      });
+    }
 
     // Listen for live custom selector addition from Element Picker
-    chrome.runtime.onMessage.addListener((msg) => {
+    chrome.runtime.onMessage.addListener(async (msg) => {
       if (msg?.type === "UGUARD_APPLY_CUSTOM_SELECTOR" && typeof msg.selector === "string") {
-        selectors.push(msg.selector);
-        injectStyleSheet(selectors);
+        const latest = await chrome.storage.local.get(keys);
+        await applyState(latest);
         reportLocalHits(1);
       }
     });

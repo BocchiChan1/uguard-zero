@@ -12,7 +12,7 @@
         <img src="../../icons/icon48.png" alt="uGuard Zero" class="logo" />
         <div>
           <h1>uGuard Zero 대시보드</h1>
-          <p>uBlock Origin 도메인 압축 × AdGuard ExtendedCSS·스텔스 — 외부 서버 전송 0% 로컬 에어갭 엔진</p>
+          <p>외부 서버 전송 0% · 로컬 에어갭 MV3 광고·추적·피싱 차단 엔진 (GPL-3.0)</p>
         </div>
       </div>
       <div class="badge-zero">ZERO-TELEMETRY · connect-src 'self'</div>
@@ -56,17 +56,18 @@
     </section>
 
     <section class="panel">
-      <h2>4. 리버싱 보안 감사 결과 (uBO vs AdGuard vs uGuard Zero)</h2>
+      <h2>4. 오프라인·제로 텔레메트리 보안 설계 요약</h2>
       <table class="tbl">
         <thead>
-          <tr><th>항목</th><th>uBlock Origin Lite (2026.1218)</th><th>AdGuard (5.6.4.24)</th><th>uGuard Zero (본 확장)</th></tr>
+          <tr><th>보안·성능 항목</th><th>uGuard Zero v1.1.0 적용 정책</th></tr>
         </thead>
         <tbody>
-          <tr><td>텔레메트리 전송</td><td>없음 (0건)</td><td><code>api.agrd-tm.com/api/v1/event</code> · <code>session_start</code></td><td><strong>완전 제거 (0건)</strong></td></tr>
-          <tr><td>SafeBrowsing 조회</td><td>없음 (로컬 URLHaus/Badware)</td><td><code>sb.adtidy.org/safebrowsing-lookup-short-hash.html</code></td><td><strong>완전 로컬화 (23,044+ 도메인)</strong></td></tr>
-          <tr><td>업데이트·통계·삭제 추적</td><td>없음</td><td><code>chrome.adtidy.org</code> · <code>sendHitStats</code> · <code>setUninstallURL</code></td><td><strong>완전 제거 (0건)</strong></td></tr>
-          <tr><td>DNR 규칙 수 / 용량</td><td>~26,000규칙 / 29.3 MB</td><td>270,000+규칙(미압축) / 121 MB</td><td><strong>28,236규칙 (241,079 도메인) / 10.9 MB</strong></td></tr>
-          <tr><td>브라우저 CSP 차단</td><td>기본 MV3</td><td>기본 MV3</td><td><strong><code>connect-src 'self'</code> 물리 차단</strong></td></tr>
+          <tr><td>외부 서버 통신</td><td><strong>0건</strong> — CSP <code>connect-src 'self'</code>로 모든 외부 요청·통계·삭제 추적 물리 차단</td></tr>
+          <tr><td>악성·피싱 보호</td><td><strong>100% 로컬 DNR</strong> — 외부 클라우드 조회 없이 내장 로컬 피싱·악성 차단셋 사용</td></tr>
+          <tr><td>권한 최소화</td><td>미사용 <code>scripting</code> 권한 제거 · <code>web_accessible_resources</code>에 <code>use_dynamic_url: true</code> 적용</td></tr>
+          <tr><td>예외 사이트 보호 해제</td><td>사이트 OFF / 전체 OFF 시 DNR·코스메틱뿐 아니라 <code>MAIN</code> 쉴드까지 실시간 즉시 일시 중지</td></tr>
+          <tr><td>부팅 성능 최적화</td><td>워밍 시작 시 DNR Diff 비교로 불필요한 규칙셋 재기록 <strong>0건</strong> 유지</td></tr>
+          <tr><td>라이선스 및 출처</td><td><strong>GNU GPL-3.0</strong> 독립 오픈소스 프로젝트 (상세 필터 출처 및 비공식 고지는 <code>NOTICE.md</code> 참고)</td></tr>
         </tbody>
       </table>
     </section>

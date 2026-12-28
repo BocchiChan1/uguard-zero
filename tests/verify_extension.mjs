@@ -11,7 +11,9 @@ import {
   ALL_RULESET_IDS,
   buildDynamicDnrRules,
   compileCustomNetworkRules,
-  normalizeHost
+  normalizeHost,
+  normalizeRuleForDiff,
+  syncDnrEngine
 } from "../src/background/service-worker.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -38,21 +40,22 @@ console.log("=== uGuard Zero E2E Verification Suite ===");
 console.log("\n[Gate 1] Zero Outbound Network & Strict CSP Audit");
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
 
-check("Manifest V3 strict CSP enforces connect-src 'self' & script-src 'self'", () => {
+check("Manifest V3 strict CSP, minimal permissions (no unused scripting), and dynamic WAR URL isolation", () => {
   assert.equal(manifest.manifest_version, 3);
+  assert.equal(manifest.version, "1.1.0", `Expected version 1.1.0, got ${manifest.version}`);
+  assert.ok(!/uBO|AdGuard/i.test(manifest.name), `Extension name must not embed third-party trademarks: ${manifest.name}`);
+  const perms = manifest.permissions || [];
+  assert.ok(!perms.includes("scripting"), "Unused 'scripting' permission must be omitted");
   const csp = manifest.content_security_policy?.extension_pages || "";
   assert.ok(csp.includes("connect-src 'self'"), `Missing connect-src 'self' in CSP: ${csp}`);
   assert.ok(csp.includes("script-src 'self'"), `Missing script-src 'self' in CSP: ${csp}`);
   assert.ok(!csp.includes("unsafe-eval") && !csp.includes("unsafe-inline"));
+  const wars = manifest.web_accessible_resources || [];
+  assert.ok(wars.length > 0 && wars.every((w) => w.use_dynamic_url === true), "All web_accessible_resources entries must set use_dynamic_url: true");
 });
 
-check("Zero forbidden telemetry/outbound APIs or AdGuard servers in runtime src/ and web_accessible_resources/", () => {
+check("Zero forbidden outbound network APIs or inline scripts in runtime src/ and web_accessible_resources/", () => {
   const forbiddenPatterns = [
-    /api\.agrd-tm\.com/i,
-    /sb\.adtidy\.org/i,
-    /chrome\.adtidy\.org/i,
-    /filters\.adtidy\.org/i,
-    /link\.adtidy\.org/i,
     /setUninstallURL/i,
     /new\s+WebSocket\s*\(/i,
     /new\s+XMLHttpRequest\s*\(/i,
@@ -68,8 +71,6 @@ check("Zero forbidden telemetry/outbound APIs or AdGuard servers in runtime src/
       else if (/\.(js|mjs|html|css)$/i.test(ent.name)) {
         const txt = fs.readFileSync(full, "utf8");
         for (const re of forbiddenPatterns) {
-          // Allow our own static audit documentation table in options.html (non-executable HTML text only)
-          if (ent.name === "options.html" && /adtidy|agrd-tm|setUninstallURL|sendHitStats/i.test(re.source)) continue;
           assert.ok(!re.test(txt), `Forbidden pattern ${re} found in ${path.relative(ROOT, full)}`);
         }
         // Check zero inline <script> blocks in HTML
@@ -161,6 +162,12 @@ check("All 5 manifest rulesets exist, pass strict MV3 schema, and stay within 30
   assert.ok(totalStaticRules <= 30000, `Exceeded 30,000 guaranteed MV3 quota: ${totalStaticRules}`);
   assert.ok(totalRegexRules <= 1000, `Exceeded 1,000 regex quota: ${totalRegexRules}`);
   assert.ok(allBlockedDomains.size >= 200000, `Expected >=200,000 blocked domains, got ${allBlockedDomains.size}`);
+  // Zero secret-scanner trigger token literals across all compiled rulesets
+  const secretTriggerRe = /(?:api\.telegram\.org\/bot\d{7,12}:AA[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z\-_]{35}|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[0-9a-zA-Z\-]{10,})/i;
+  for (const res of resources) {
+    const raw = fs.readFileSync(path.join(ROOT, res.path), "utf8");
+    assert.ok(!secretTriggerRe.test(raw), `Secret-scanner trigger token found in ${res.path}`);
+  }
   console.log(`         -> Validated ${totalStaticRules.toLocaleString()} MV3 rules, ${totalRegexRules} regex, ${allBlockedDomains.size.toLocaleString()} unique blocked domains!`);
 });
 
@@ -281,6 +288,33 @@ check("normalizeHost, compileCustomNetworkRules, and buildDynamicDnrRules genera
   const paused = buildDynamicDnrRules({ globalEnabled: false });
   assert.equal(paused.length, 1);
   assert.equal(paused[0].priority, 2000000);
+  assert.equal(typeof normalizeRuleForDiff, "function");
+  assert.equal(typeof syncDnrEngine, "function");
+});
+
+// Verify warm-boot 0-write DNR diff check
+let staticWrites = 0;
+let dynamicWrites = 0;
+const savedChrome = globalThis.chrome;
+globalThis.chrome = {
+  declarativeNetRequest: {
+    async getEnabledRulesets() { return [...ALL_RULESET_IDS]; },
+    async updateEnabledRulesets() { staticWrites++; },
+    async getDynamicRules() { return []; },
+    async updateDynamicRules() { dynamicWrites++; }
+  }
+};
+await syncDnrEngine({
+  globalEnabled: true,
+  enabledRulesets: Object.fromEntries(ALL_RULESET_IDS.map((id) => [id, true])),
+  allowlistedHosts: [],
+  siteMatrix: {},
+  customNetworkRules: ""
+});
+globalThis.chrome = savedChrome;
+check("Warm-boot DNR diff performs 0 redundant static/dynamic writes when unchanged", () => {
+  assert.equal(staticWrites, 0, `Expected 0 static writes on warm boot, got ${staticWrites}`);
+  assert.equal(dynamicWrites, 0, `Expected 0 dynamic writes on warm boot, got ${dynamicWrites}`);
 });
 
 // ---------------------------------------------------------------------------
@@ -293,6 +327,7 @@ check("main-world-shield.js defuses anti-adblock, blocks tracker sendBeacon & po
   const passedBeacons = [];
   const openedUrls = [];
   const events = [];
+  const listeners = {};
 
   const sandbox = {
     location: { hostname: "www.youtube.com" },
@@ -304,7 +339,11 @@ check("main-world-shield.js defuses anti-adblock, blocks tracker sendBeacon & po
     },
     document: { addEventListener() {} },
     CustomEvent: class CustomEvent { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
-    dispatchEvent(ev) { events.push(ev); },
+    addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
+    dispatchEvent(ev) {
+      events.push(ev);
+      for (const fn of listeners[ev.type] || []) fn(ev);
+    },
     open(url) { openedUrls.push(url); return { ok: true }; },
     JSON,
     Response: undefined
@@ -336,6 +375,16 @@ check("main-world-shield.js defuses anti-adblock, blocks tracker sendBeacon & po
   assert.equal(pruned.playerAds, undefined);
   assert.equal(pruned.videoDetails.title, "Clean Video");
   assert.ok(events.length >= 4, "Expected local hit events dispatched");
+
+  // Pausing via uguard-zero-state (allowlist / global OFF) MUST bypass all hooks & restore globals
+  sandbox.dispatchEvent(new sandbox.CustomEvent("uguard-zero-state", { detail: { paused: true } }));
+  assert.equal(sandbox.canRunAds, undefined, "canRunAds must be restored when paused");
+  assert.equal(sandbox.isAdBlockActive, undefined, "isAdBlockActive must be restored when paused");
+  assert.equal(sandbox.navigator.sendBeacon("https://www.google-analytics.com/g/collect?v=2"), true);
+  assert.equal(passedBeacons.length, 2, "Paused shield must allow sendBeacon through");
+  assert.ok(sandbox.open("https://popads.net/pop?id=123") !== null, "Paused shield must allow window.open through");
+  const unpruned = sandbox.JSON.parse('{"adPlacements":[{"ad":1}],"videoDetails":{"title":"Unpruned"}}');
+  assert.ok(Array.isArray(unpruned.adPlacements), "Paused shield must not prune YouTube JSON");
 });
 
 // ---------------------------------------------------------------------------
@@ -416,6 +465,7 @@ check("Full GPL-3.0 LICENSE, zero local user paths, LF-only text files, and popu
   assert.ok(popupJs.includes("sendBg") && popupJs.includes("lastFocusedWindow"), "popup.js must include SW cold-wake retry and lastFocusedWindow fallback");
 
   const localPathRe = /C:\\Users\\|400\.Archive|480\.Publish|900\.Maintenance|BrowserOS|BrowserClaw/i;
+  const legalRiskWordingRe = /리버싱|reverse.?engineer|api\.agrd-tm\.com|sb\.adtidy\.org|chrome\.adtidy\.org|filters\.adtidy\.org|link\.adtidy\.org/i;
   const textExts = new Set([".js", ".mjs", ".py", ".md", ".html", ".css", ".json", ".txt", ""]);
   function scan(dir) {
     for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -433,6 +483,7 @@ check("Full GPL-3.0 LICENSE, zero local user paths, LF-only text files, and popu
         if (!rel.startsWith("rulesets") && rel !== path.join("tests", "verify_extension.mjs")) {
           const txt = raw.toString("utf8");
           assert.ok(!localPathRe.test(txt), `Personal/local path leaked in ${rel}`);
+          assert.ok(!legalRiskWordingRe.test(txt), `Reverse-engineering or third-party vendor internal endpoint wording found in ${rel}`);
         }
       }
     }
